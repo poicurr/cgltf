@@ -45,12 +45,6 @@ if __name__ == "__main__":
         exit(1)
     os.chdir("..")
 
-    result = os.system(get_executable_path("test_write"))
-    if result != 0:
-        num_errors = num_errors + 1
-        print("Error.")
-        sys.exit(1)
-
     if not os.path.exists("glTF-Sample-Models/"):
         os.system("git init glTF-Sample-Models")
         os.chdir("glTF-Sample-Models")
@@ -75,6 +69,12 @@ if __name__ == "__main__":
         sys.exit(1)
 
     result = os.system(get_executable_path("test_strings"))
+    if result != 0:
+        num_errors = num_errors + 1
+        print("Error.")
+        sys.exit(1)
+
+    result = os.system(get_executable_path("test_extensions"))
     if result != 0:
         num_errors = num_errors + 1
         print("Error.")
