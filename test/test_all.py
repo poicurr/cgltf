@@ -44,6 +44,13 @@ if __name__ == "__main__":
         print("Unable to build.")
         exit(1)
     os.chdir("..")
+
+    result = os.system(get_executable_path("test_write"))
+    if result != 0:
+        num_errors = num_errors + 1
+        print("Error.")
+        sys.exit(1)
+
     if not os.path.exists("glTF-Sample-Models/"):
         os.system("git init glTF-Sample-Models")
         os.chdir("glTF-Sample-Models")
