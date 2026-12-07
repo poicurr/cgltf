@@ -102,6 +102,7 @@ cgltf also supports some glTF extensions:
 - EXT_mesh_gpu_instancing
 - EXT_meshopt_compression
 - EXT_texture_webp
+- KHR_animation_pointer
 - KHR_draco_mesh_compression (requires a library like [Google's Draco](https://github.com/google/draco) for decompression though)
 - KHR_lights_punctual
 - KHR_materials_anisotropy
@@ -121,6 +122,8 @@ cgltf also supports some glTF extensions:
 - KHR_node_visibility
 - KHR_texture_basisu (requires a library like [Binomial Basisu](https://github.com/BinomialLLC/basis_universal) for transcoding to native compressed texture)
 - KHR_texture_transform
+
+For `KHR_animation_pointer`, `cgltf_animation_channel::target_pointer` stores the JSON Pointer string, with JSON escapes preserved as for other cgltf strings. Resolving the pointer and evaluating the animation are the responsibility of the application.
 
 cgltf does **not** yet support unlisted extensions. However, unlisted extensions can be accessed via "extensions" member on objects.
 
