@@ -1556,14 +1556,18 @@ cgltf_size cgltf_write(const cgltf_options* options, char* buffer, cgltf_size si
 		cgltf_write_line(context, "]");
 	}
 
-	if (context->extension_flags & CGLTF_EXTENSION_FLAG_ANIMATION_POINTER)
+	if (context->extension_flags & (CGLTF_EXTENSION_FLAG_ANIMATION_POINTER | CGLTF_EXTENSION_FLAG_NODE_VISIBILITY))
 	{
 		for (cgltf_size i = 0; i < data->extensions_required_count; ++i)
 		{
-			if (strcmp(data->extensions_required[i], "KHR_animation_pointer") == 0)
+			const char* extension = data->extensions_required[i];
+			if (strcmp(extension, "KHR_animation_pointer") == 0)
 			{
-				context->required_extension_flags |= CGLTF_EXTENSION_FLAG_ANIMATION_POINTER;
-				break;
+				context->required_extension_flags |= context->extension_flags & CGLTF_EXTENSION_FLAG_ANIMATION_POINTER;
+			}
+			else if (strcmp(extension, "KHR_node_visibility") == 0)
+			{
+				context->required_extension_flags |= context->extension_flags & CGLTF_EXTENSION_FLAG_NODE_VISIBILITY;
 			}
 		}
 	}

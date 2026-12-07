@@ -12,6 +12,7 @@ struct node_visibility_test
 	bool has_visibility;
 	bool visible;
 	bool has_light;
+	bool required;
 };
 
 static bool check_node_visibility(const cgltf_data* data, const node_visibility_test& test)
@@ -37,17 +38,25 @@ static bool check_node_visibility(const cgltf_data* data, const node_visibility_
 		lights_used = lights_used || strcmp(data->extensions_used[i], "KHR_lights_punctual") == 0;
 	}
 
-	return visibility_used == test.has_visibility && lights_used == test.has_light;
+	bool visibility_required = false;
+	for (cgltf_size i = 0; i < data->extensions_required_count; ++i)
+	{
+		visibility_required = visibility_required || strcmp(data->extensions_required[i], "KHR_node_visibility") == 0;
+	}
+
+	return visibility_used == test.has_visibility && lights_used == test.has_light &&
+		visibility_required == test.required;
 }
 
 static int test_node_visibility()
 {
 	const node_visibility_test tests[] = {
-		{ R"({"asset":{"version":"2.0"},"nodes":[{}]})", false, true, false },
-		{ R"({"asset":{"version":"2.0"},"extensionsUsed":["KHR_node_visibility"],"nodes":[{"extensions":{"KHR_node_visibility":{}}}]})", true, true, false },
-		{ R"({"asset":{"version":"2.0"},"extensionsUsed":["KHR_node_visibility"],"nodes":[{"extensions":{"KHR_node_visibility":{"visible":true}}}]})", true, true, false },
-		{ R"({"asset":{"version":"2.0"},"extensionsUsed":["KHR_node_visibility"],"nodes":[{"extensions":{"KHR_node_visibility":{"visible":false,"extras":{"unused":[1]}}}}]})", true, false, false },
-		{ R"({"asset":{"version":"2.0"},"extensionsUsed":["KHR_node_visibility","KHR_lights_punctual"],"extensions":{"KHR_lights_punctual":{"lights":[{"type":"point"}]}},"nodes":[{"extensions":{"KHR_node_visibility":{"visible":true},"KHR_lights_punctual":{"light":0}}}]})", true, true, true },
+		{ R"({"asset":{"version":"2.0"},"nodes":[{}]})", false, true, false, false },
+		{ R"({"asset":{"version":"2.0"},"extensionsUsed":["KHR_node_visibility"],"nodes":[{"extensions":{"KHR_node_visibility":{}}}]})", true, true, false, false },
+		{ R"({"asset":{"version":"2.0"},"extensionsUsed":["KHR_node_visibility"],"nodes":[{"extensions":{"KHR_node_visibility":{"visible":true}}}]})", true, true, false, false },
+		{ R"({"asset":{"version":"2.0"},"extensionsUsed":["KHR_node_visibility"],"nodes":[{"extensions":{"KHR_node_visibility":{"visible":false,"extras":{"unused":[1]}}}}]})", true, false, false, false },
+		{ R"({"asset":{"version":"2.0"},"extensionsUsed":["KHR_node_visibility","KHR_lights_punctual"],"extensions":{"KHR_lights_punctual":{"lights":[{"type":"point"}]}},"nodes":[{"extensions":{"KHR_node_visibility":{"visible":true},"KHR_lights_punctual":{"light":0}}}]})", true, true, true, false },
+		{ R"({"asset":{"version":"2.0"},"extensionsUsed":["KHR_node_visibility"],"extensionsRequired":["KHR_node_visibility"],"nodes":[{"extensions":{"KHR_node_visibility":{"visible":false}}}]})", true, false, false, true },
 	};
 
 	cgltf_options options = {};
@@ -123,6 +132,7 @@ static bool check_animation_pointer(cgltf_data* data, bool required)
 	bool used = false;
 	bool visibility_used = false;
 	bool is_required = false;
+	bool visibility_required = false;
 	for (cgltf_size i = 0; i < data->extensions_used_count; ++i)
 	{
 		used = used || strcmp(data->extensions_used[i], "KHR_animation_pointer") == 0;
@@ -131,9 +141,10 @@ static bool check_animation_pointer(cgltf_data* data, bool required)
 	for (cgltf_size i = 0; i < data->extensions_required_count; ++i)
 	{
 		is_required = is_required || strcmp(data->extensions_required[i], "KHR_animation_pointer") == 0;
+		visibility_required = visibility_required || strcmp(data->extensions_required[i], "KHR_node_visibility") == 0;
 	}
 
-	return used && visibility_used && is_required == required &&
+	return used && visibility_used && is_required == required && visibility_required == required &&
 		animation->samplers[0].output->count == 4 &&
 		animation->samplers[1].output->component_type == cgltf_component_type_r_8u &&
 		animation->samplers[1].interpolation == cgltf_interpolation_type_step &&
@@ -149,7 +160,7 @@ static int test_animation_pointer()
 			"KHR_animation_pointer",
 			"KHR_node_visibility"
 		],
-		"extensionsRequired": ["KHR_animation_pointer"],
+		"extensionsRequired": ["KHR_animation_pointer","KHR_node_visibility"],
 		"buffers": [{"byteLength":8,"uri":"data:application/octet-stream;base64,AAAAAAAAgD8="}],
 		"bufferViews": [{"buffer":0,"byteLength":8}],
 		"accessors": [
